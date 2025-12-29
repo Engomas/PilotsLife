@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilots Life - Simulador de Carreira de Piloto</title>
+    
+    <!-- Base URL para resolver caminhos relativos -->
+    <script>
+        // Detecta a base URL correta para a página
+        (function() {
+            var currentUrl = window.location.href;
+            var baseUrl;
+            
+            // Se a URL contém query parameters (como ?id=), usa a URL até o '?'
+            if (currentUrl.includes('?')) {
+                baseUrl = currentUrl.split('?')[0];
+            } else if (currentUrl.endsWith('.html')) {
+                baseUrl = currentUrl.substring(0, currentUrl.lastIndexOf('/') + 1);
+            } else if (currentUrl.endsWith('/')) {
+                baseUrl = currentUrl;
+            } else {
+                baseUrl = currentUrl + '/';
+            }
+            
+            // Adiciona base tag dinamicamente
+            var base = document.createElement('base');
+            base.href = baseUrl;
+            document.head.appendChild(base);
+            
+            console.log('Base URL set to:', baseUrl);
+        })();
+    </script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Verificação de carregamento de CSS -->
+    <script>
+        // Verifica se o CSS carregou após 2 segundos
+        setTimeout(function() {
+            var testElement = document.createElement('div');
+            testElement.style.display = 'none';
+            testElement.className = 'screen';
+            document.body.appendChild(testElement);
+            
+            var styles = window.getComputedStyle(testElement);
+            var hasStyles = styles.position !== 'static' || styles.opacity !== '1';
+            
+            if (!hasStyles) {
+                console.warn('CSS não carregou corretamente. Pode haver problema com caminhos.');
+                alert('AVISO: O CSS não carregou corretamente.\n\n' +
+                      'Isso pode acontecer quando o projeto não é publicado corretamente.\n\n' +
+                      'Por favor:\n' +
+                      '1. Verifique se todos os arquivos foram publicados\n' +
+                      '2. Tente republicar o projeto\n' +
+                      '3. Entre em contato com o suporte se o problema persistir');
+            }
+            
+            document.body.removeChild(testElement);
+        }, 2000);
+    </script>
+</head>
+<body>
+    <!-- Tela de Seleção/Criação de Carreira -->
+    <div id="career-selection" class="screen active">
+        <div class="container">
+            <div class="logo-header">
+                <i class="fas fa-plane-departure"></i>
+                <h1>Pilots Life</h1>
+                <p class="subtitle">Simulador de Carreira de Piloto Comercial</p>
+            </div>
+
+            <div class="career-options">
+                <div class="option-card" id="new-career-btn">
+                    <i class="fas fa-plus-circle"></i>
+                    <h3>Nova Carreira</h3>
+                    <p>Comece sua jornada como piloto</p>
+                </div>
+                <div class="option-card" id="load-career-btn">
+                    <i class="fas fa-folder-open"></i>
+                    <h3>Carregar Carreira</h3>
+                    <p>Continue de onde parou</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulário de Nova Carreira -->
+    <div id="new-career-form" class="screen">
+        <div class="container">
+            <div class="form-card">
+                <h2><i class="fas fa-user-plus"></i> Criar Nova Carreira</h2>
+                <form id="player-form">
+                    <div class="form-group">
+                        <label for="player-name">Nome do Piloto *</label>
+                        <input type="text" id="player-name" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="player-height">Altura (cm)</label>
+                            <input type="number" id="player-height" placeholder="Ex: 175">
+                        </div>
+                        <div class="form-group">
+                            <label for="player-weight">Peso (kg)</label>
+                            <input type="number" id="player-weight" placeholder="Ex: 75">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="player-nationality">Nacionalidade</label>
+                        <input type="text" id="player-nationality" placeholder="Ex: Brasileiro">
+                    </div>
+                    <div class="form-group">
+                        <label for="player-languages">Idiomas (separados por vírgula)</label>
+                        <input type="text" id="player-languages" placeholder="Ex: Português, Inglês, Espanhol">
+                    </div>
+                    <div class="form-group">
+                        <label for="player-license">Tipo de Licença</label>
+                        <input type="text" id="player-license" value="Piloto Comercial" readonly>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="back-to-menu">
+                            <i class="fas fa-arrow-left"></i> Voltar
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i> Criar Carreira
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seleção de Carreira Existente -->
+    <div id="load-career-screen" class="screen">
+        <div class="container">
+            <h2><i class="fas fa-folder-open"></i> Carreiras Salvas</h2>
+            <div id="saved-careers-list" class="careers-list"></div>
+            <button class="btn btn-secondary" id="back-to-menu-2">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </button>
+        </div>
+    </div>
+
+    <!-- Dashboard Principal -->
+    <div id="dashboard" class="screen">
+        <!-- Header do Dashboard -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-plane"></i>
+                    <span>Pilots Life</span>
+                </div>
+                <div class="player-info">
+                    <span class="player-name" id="header-player-name"></span>
+                    <button class="btn btn-small btn-secondary" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Status do Jogador -->
+        <div class="container">
+            <div class="status-cards">
+                <div class="status-card">
+                    <i class="fas fa-plane"></i>
+                    <div class="status-info">
+                        <span class="status-label">Aeronave Atual</span>
+                        <span class="status-value" id="current-aircraft">Cessna 152</span>
+                    </div>
+                </div>
+                <div class="status-card">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div class="status-info">
+                        <span class="status-label">Localização</span>
+                        <span class="status-value" id="current-location">---</span>
+                    </div>
+                </div>
+                <div class="status-card">
+                    <i class="fas fa-gas-pump"></i>
+                    <div class="status-info">
+                        <span class="status-label">Combustível</span>
+                        <span class="status-value" id="fuel-status">98 / 98 L</span>
+                    </div>
+                </div>
+                <div class="status-card">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <div class="status-info">
+                        <span class="status-label">Saldo</span>
+                        <span class="status-value" id="balance">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="status-card">
+                    <i class="fas fa-clock"></i>
+                    <div class="status-info">
+                        <span class="status-label">Horas de Voo</span>
+                        <span class="status-value" id="flight-hours">0.0 h</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu de Navegação -->
+            <div class="nav-menu">
+                <button class="nav-btn active" data-section="contracts">
+                    <i class="fas fa-file-contract"></i> Contratos
+                </button>
+                <button class="nav-btn" data-section="aircraft">
+                    <i class="fas fa-plane-departure"></i> Aeronaves
+                </button>
+                <button class="nav-btn" data-section="refuel">
+                    <i class="fas fa-gas-pump"></i> Abastecimento
+                </button>
+                <button class="nav-btn" data-section="logbook">
+                    <i class="fas fa-book"></i> Livro de Registros
+                </button>
+            </div>
+
+            <!-- Seção de Contratos -->
+            <div id="contracts-section" class="content-section active">
+                <div class="section-header">
+                    <h2><i class="fas fa-file-contract"></i> Contratos Disponíveis</h2>
+                    <button class="btn btn-primary" id="refresh-contracts-btn">
+                        <i class="fas fa-sync-alt"></i> Atualizar <span id="refresh-timer"></span>
+                    </button>
+                </div>
+                <div id="contracts-list" class="contracts-grid"></div>
+            </div>
+
+            <!-- Seção de Aeronaves -->
+            <div id="aircraft-section" class="content-section">
+                <h2><i class="fas fa-plane-departure"></i> Catálogo de Aeronaves</h2>
+                <div id="aircraft-list" class="aircraft-grid"></div>
+            </div>
+
+            <!-- Seção de Abastecimento -->
+            <div id="refuel-section" class="content-section">
+                <div class="refuel-card">
+                    <h2><i class="fas fa-gas-pump"></i> Abastecimento</h2>
+                    <div class="refuel-info">
+                        <div class="info-row">
+                            <span>Aeroporto:</span>
+                            <strong id="refuel-airport">---</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Aeronave:</span>
+                            <strong id="refuel-aircraft">---</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Capacidade do Tanque:</span>
+                            <strong id="refuel-capacity">--- L</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Combustível Atual:</span>
+                            <strong id="refuel-current">--- L</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Preço por Litro:</span>
+                            <strong id="refuel-price">R$ ---</strong>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="refuel-amount">Quantidade a Abastecer (litros)</label>
+                        <input type="number" id="refuel-amount" min="0" placeholder="0">
+                        <button class="btn btn-secondary btn-small" id="refuel-full-btn">Encher Tanque</button>
+                    </div>
+                    <div class="refuel-cost">
+                        <span>Custo Total:</span>
+                        <strong id="refuel-total-cost">R$ 0,00</strong>
+                    </div>
+                    <button class="btn btn-primary" id="confirm-refuel-btn">
+                        <i class="fas fa-check"></i> Confirmar Abastecimento
+                    </button>
+                </div>
+            </div>
+
+            <!-- Seção Livro de Registros -->
+            <div id="logbook-section" class="content-section">
+                <h2><i class="fas fa-book"></i> Livro de Registros</h2>
+                <div id="logbook-table" class="logbook-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Contrato -->
+    <div id="contract-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2><i class="fas fa-file-signature"></i> Detalhes do Contrato</h2>
+            <div id="contract-details"></div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="cancel-contract-btn">Cancelar</button>
+                <button class="btn btn-primary" id="accept-contract-btn">Aceitar Contrato</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Registro de Voo -->
+    <div id="flight-modal" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-plane-arrival"></i> Registrar Voo Completado</h2>
+            <div id="flight-details"></div>
+            <div class="form-group">
+                <label for="fuel-consumed">Combustível Consumido (litros) *</label>
+                <input type="number" id="fuel-consumed" min="1" step="0.1" required>
+                <small id="fuel-estimate"></small>
+            </div>
+            <div class="form-group">
+                <label for="flight-time-input">Tempo de Voo (horas) *</label>
+                <input type="number" id="flight-time-input" min="0.1" step="0.1" required placeholder="Ex: 2.5">
+                <small id="time-estimate"></small>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="complete-flight-btn">
+                    <i class="fas fa-check"></i> Confirmar Voo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading" class="loading-overlay">
+        <div class="spinner"></div>
+        <p>Carregando...</p>
+    </div>
+
+    <script>
+        // Check browser compatibility and log environment info
+        console.log('=== Pilots Life v2.1 ===');
+        console.log('URL:', window.location.href);
+        console.log('Protocol:', window.location.protocol);
+        console.log('Host:', window.location.host);
+        console.log('Pathname:', window.location.pathname);
+        console.log('User Agent:', navigator.userAgent);
+        
+        // Check for required features
+        if (!window.fetch) {
+            alert('Seu navegador não é compatível com este aplicativo. Por favor, use um navegador moderno como Chrome, Firefox, Safari ou Edge.');
+        }
+        
+        // Global error handler
+        window.addEventListener('error', function(e) {
+            console.error('Global Error:', e.error);
+        });
+        
+        window.addEventListener('unhandledrejection', function(e) {
+            console.error('Unhandled Promise Rejection:', e.reason);
+        });
+    </script>
+    
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/contracts.js"></script>
+    <script src="js/aircraft.js"></script>
+    <script src="js/refuel.js"></script>
+    <script src="js/logbook.js"></script>
+    <script src="js/app.js"></script>
+    
+    <script>
+        // Initialize app when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                console.log('DOM loaded, initializing app...');
+                App.init();
+            });
+        } else {
+            console.log('DOM already loaded, initializing app...');
+            App.init();
+        }
+    </script>
+</body>
+</html>
