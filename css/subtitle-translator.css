@@ -1,0 +1,86 @@
+:root {
+  --bg: #0b1220;
+  --panel: #121a2c;
+  --panel-2: #18233b;
+  --text: #e6edf7;
+  --muted: #9fb0cf;
+  --primary: #4f8cff;
+  --primary-dark: #3970dd;
+  --border: #2a3858;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: radial-gradient(circle at 20% 10%, #182645, var(--bg));
+  color: var(--text);
+}
+
+.page { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.card {
+  width: min(980px, 100%);
+  background: linear-gradient(180deg, var(--panel), var(--panel-2));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 12px 35px rgba(0,0,0,.35);
+}
+
+.header h1 { margin: 0 0 8px; font-size: 1.6rem; }
+.header p { margin: 0 0 20px; color: var(--muted); }
+
+.beginner-box {
+  background: #0e1627;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+.beginner-box h2 { margin: 0 0 10px; font-size: 1rem; }
+.beginner-box ol { margin: 0 0 8px 18px; padding: 0; color: var(--muted); }
+.beginner-box li { margin-bottom: 4px; }
+.beginner-box .hint { margin: 0; font-size: .92rem; color: var(--muted); }
+.beginner-box code { color: #b9d2ff; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.full { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field span { font-weight: 600; }
+.field input {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #0f1728;
+  color: var(--text);
+  padding: 10px 12px;
+}
+.field small { color: var(--muted); }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.btn {
+  border: 1px solid var(--border);
+  background: #172338;
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.btn.primary { background: var(--primary); border-color: var(--primary-dark); font-weight: 600; }
+.btn.tiny { padding: 4px 8px; border-radius: 6px; margin-left: 6px; font-size: 0.8rem; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+
+.status, .preview { margin-top: 16px; }
+.status h2, .preview h2 { font-size: 1rem; margin-bottom: 8px; }
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  background: #091120;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  max-height: 260px;
+  overflow: auto;
+}
+.back-link { display: inline-block; margin-top: 18px; color: #9ec3ff; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
